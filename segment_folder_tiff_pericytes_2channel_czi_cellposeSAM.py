@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 ###################################   PARAMETERS   #########################
 
-folder_input = ''
+folder_input = '' #Path to folders with czi files #In Windows, place an r before the ''
 
-path_model_cellposeSAM_trained_pericytes_on_vessel = ''
-path_model_fpn_exclusion = ''
+path_model_cellposeSAM_trained_pericytes_on_vessel = '' # Path to cellpose_1792441741.8590775 #In Windows, place an r before the ''
+path_model_fpn_exclusion = '' # Path to best_model.pt #In Windows, place an r before the ''
 
 ending_segmentation_binary = '_pericytes_segmentation_binary.tiff'
 ending_segmentation = '_pericytes_segmentation.tiff'
@@ -300,8 +300,13 @@ for file_image in file_images:
     
     path_image = os.path.join(folder_input, file_image)
     
-    folder_output_sample = os.path.join(folder_output, file_image + '_pericytesInVessel' + str(channels_pericytes_in_vessel))
+    # For user convenience, the results after filtering are in the main folder, everything else in intermediate
+    folder_output_sample_main = os.path.join(folder_output, file_image + '_pericytesInVessel' + str(channels_pericytes_in_vessel))
     
+    if not os.path.exists(folder_output_sample_main):
+        os.makedirs(folder_output_sample_main)
+        
+    folder_output_sample = os.path.join(folder_output_sample_main, 'intermediate')
     if not os.path.exists(folder_output_sample):
         os.makedirs(folder_output_sample)
 
@@ -426,6 +431,9 @@ for file_image in file_images:
                      fullpath_tiff_vessel_channel = fullpath_tiff_vessel_channel, fullpath_tiff_pericytes_channel = fullpath_tiff_pericytes_channel,\
                           fullpath_tiff_seg_exclusion = fullpath_tiff_seg_exclusion,\
                           output_name = output_name, rescale_info = rescale_info)
+                          
+    # For user convenience, the results after filtering are in the main folder, everything else in intermediate
+    folder_output_sample = folder_output_sample_main
 
     # Volume filter: same outputs as the unfiltered ones (csv, histograms, tiffs, max-projection, stats), with suffix_volume_filter
     masks_pericytes_on_vessel, df_pericytes = filter_by_volume(masks_pericytes_on_vessel, df_pericytes,
@@ -434,7 +442,7 @@ for file_image in file_images:
     del df_pericytes
 
 
-    del folder_output_sample, channel_vessel_np, masks_pericytes_on_vessel
+    del folder_output_sample_main, folder_output_sample, channel_vessel_np, masks_pericytes_on_vessel
     del fullpath_tiff_vessel_channel, fullpath_tiff_pericytes_channel, fullpath_tiff_seg_exclusion, output_name
 
     sys.stdout = original_stdout
